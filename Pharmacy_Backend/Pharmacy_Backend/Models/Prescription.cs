@@ -13,6 +13,15 @@ namespace Pharmacy_Backend.Models
 
         public int? OrderId { get; set; }
 
+        // Medicine associated with this prescription
+        public int? MedicineId { get; set; }
+
+        public Medicine? Medicine { get; set; }
+
+        // Requested medicine quantity
+        [Range(1, int.MaxValue)]
+        public int Quantity { get; set; } = 1;
+
         [Required]
         [MaxLength(255)]
         public string FileName { get; set; } = string.Empty;

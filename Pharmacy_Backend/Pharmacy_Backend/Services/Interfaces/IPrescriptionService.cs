@@ -7,9 +7,11 @@ namespace Pharmacy_Backend.Services.Interfaces
     public interface IPrescriptionService
     {
         Task<PrescriptionResponseDto> UploadAsync(
-            string userId,
-            IFormFile file,
-            int? orderId);
+    string userId,
+    IFormFile file,
+    int medicineId,
+    int quantity,
+    int? orderId);
 
         Task<List<PrescriptionResponseDto>> GetMyPrescriptionsAsync(
             string userId);

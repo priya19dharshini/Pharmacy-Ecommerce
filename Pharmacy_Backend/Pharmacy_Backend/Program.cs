@@ -1,4 +1,3 @@
-
 using System.Text;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -105,6 +104,12 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 // MEDICINE SERVICES
 builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
+
+// CART SERVICES
+builder.Services.AddScoped<CartService>();
+
+// ORDER SERVICES
+builder.Services.AddScoped<OrderService>();
 
 var app = builder.Build();
 

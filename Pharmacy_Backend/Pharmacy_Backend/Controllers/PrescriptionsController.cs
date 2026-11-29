@@ -37,6 +37,8 @@ namespace Pharmacy_Backend.Controllers
                 var result = await _service.UploadAsync(
                     GetUserId(),
                     dto.File,
+                    dto.MedicineId,
+                    dto.Quantity,
                     dto.OrderId
                 );
 

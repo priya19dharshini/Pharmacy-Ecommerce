@@ -1,6 +1,7 @@
+
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Pharmacy_Backend.Models;
 using Microsoft.EntityFrameworkCore;
+using Pharmacy_Backend.Models;
 
 namespace Pharmacy_Backend.Data
 {
@@ -20,6 +21,14 @@ namespace Pharmacy_Backend.Data
 
         // Prescription
         public DbSet<Prescription> Prescriptions { get; set; }
+
+        // Cart
+        public DbSet<Cart> Carts { get; set; }
+
+        public DbSet<CartItem> CartItems { get; set; }
+
+        // Order
+        public DbSet<Order> Orders { get; set; }
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)

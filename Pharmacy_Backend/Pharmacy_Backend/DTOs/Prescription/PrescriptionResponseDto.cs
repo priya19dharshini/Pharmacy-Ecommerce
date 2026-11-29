@@ -9,6 +9,12 @@ namespace Pharmacy_Backend.DTOs.Prescription
 
         public int? OrderId { get; set; }
 
+        public int? MedicineId { get; set; }
+
+        public string? MedicineName { get; set; }
+
+        public int Quantity { get; set; }
+
         public string FileName { get; set; } = string.Empty;
 
         public string FileUrl { get; set; } = string.Empty;
