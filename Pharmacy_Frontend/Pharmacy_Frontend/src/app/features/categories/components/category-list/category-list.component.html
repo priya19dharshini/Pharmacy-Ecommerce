@@ -1,0 +1,185 @@
+
+<div class="category-dashboard">
+
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+    <div>
+      <h1 class="h3 fw-bold mb-1">Category Management</h1>
+      <p class="text-secondary mb-0">
+        Organize your pharmacy medicines by category.
+      </p>
+    </div>
+
+    <a class="btn btn-primary px-4" routerLink="/categories/add">
+      <span class="me-2">+</span> Add Category
+    </a>
+
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible" role="alert">
+      {{ successMessage() }}
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="successMessage.set('')">
+      </button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-12 col-sm-6">
+      <div class="summary-card">
+        <div class="summary-icon category-icon">▦</div>
+        <div>
+          <p class="text-secondary mb-1">Total Categories</p>
+          <h3 class="mb-0 fw-bold">
+            {{ loading() ? '...' : categories().length }}
+          </h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6">
+      <div class="summary-card">
+        <div class="summary-icon medicine-icon">✚</div>
+        <div>
+          <p class="text-secondary mb-1">Total Medicines</p>
+          <h3 class="mb-0 fw-bold">
+            {{ medicineLoading() ? '...' : medicines().length }}
+          </h3>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Categories -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-1">Your Categories</h2>
+      <p class="text-secondary small mb-0">
+        Select a category to manage its medicines.
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-secondary mt-3">Loading categories...</p>
+    </div>
+  }
+  @else if (categories().length === 0) {
+    <div class="empty-category">
+      <h3 class="h5">No categories available</h3>
+      <p class="text-secondary">
+        Create your first category to organize your medicines.
+      </p>
+      <a routerLink="/categories/add" class="btn btn-primary">
+        Add Category
+      </a>
+    </div>
+  }
+  @else {
+
+    <div class="row g-4">
+
+      @for (category of categories(); track category.id) {
+
+        <div class="col-12 col-md-6 col-xl-4">
+
+          <article class="category-card h-100">
+
+            <div class="category-card-top">
+
+              <div class="category-icon-large">
+                ▦
+              </div>
+
+              @if (category.isActive) {
+                <span class="badge text-bg-success">Active</span>
+              }
+              @else {
+                <span class="badge text-bg-secondary">Inactive</span>
+              }
+
+            </div>
+
+            <div class="mt-3">
+
+              <h3 class="h5 fw-bold mb-2">
+                {{ category.name }}
+              </h3>
+
+              <p class="text-secondary category-description">
+                {{ category.description || 'No description available.' }}
+              </p>
+
+            </div>
+
+            <div class="medicine-count-box">
+
+              <div>
+                <span class="medicine-count">
+                  {{ medicineLoading() ? '...' : getMedicineCount(category.id) }}
+                </span>
+                <span class="text-secondary ms-2">Medicines</span>
+              </div>
+
+              <span class="medicine-count-icon">✚</span>
+
+            </div>
+
+            <div class="category-actions mt-3">
+
+              <a
+                class="btn btn-primary flex-grow-1"
+                [routerLink]="['/categories', category.id, 'medicines']">
+
+                View Medicines
+                <span class="ms-1">→</span>
+
+              </a>
+
+              <a
+                class="btn btn-outline-primary"
+                [routerLink]="['/categories/edit', category.id]"
+                title="Edit category">
+                Edit
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                [disabled]="deletingId() === category.id"
+                (click)="deleteCategory(category)">
+
+                {{ deletingId() === category.id ? '...' : 'Delete' }}
+
+              </button>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

@@ -1,0 +1,141 @@
+
+<section class="page-shell">
+
+  <!-- Page Header -->
+  <header>
+    <p class="eyebrow">Purchase history</p>
+    <h1>My Orders</h1>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="loading()" class="status">
+    Loading your orders...
+  </div>
+
+  <!-- Success -->
+  <div
+    *ngIf="success()"
+    class="alert success"
+    role="status">
+
+    {{ success() }}
+
+  </div>
+
+  <!-- Error -->
+  <div
+    *ngIf="error()"
+    class="alert error"
+    role="alert">
+
+    {{ error() }}
+
+  </div>
+
+  <!-- Orders List -->
+  <div
+    *ngIf="!loading() && orders().length"
+    class="order-list">
+
+    <article
+      class="order-card"
+      *ngFor="let order of orders()">
+
+      <!-- Order Information -->
+      <div class="order-main">
+
+        <div>
+          <p class="order-label">Order ID</p>
+          <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div>
+          <p class="order-label">Order date</p>
+          <strong>
+            {{ order.orderDate | date:'mediumDate' }}
+          </strong>
+        </div>
+
+        <div>
+          <p class="order-label">Payment</p>
+          <strong>{{ order.paymentMethod }}</strong>
+        </div>
+
+        <div>
+          <p class="order-label">Total</p>
+          <strong>
+            ₹{{ order.totalAmount | number:'1.2-2' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- Delivery Address -->
+      <p class="address">
+        {{ order.deliveryAddress }}
+      </p>
+
+      <!-- Order Actions -->
+      <div class="order-actions">
+
+        <span
+          class="status-badge"
+          [attr.data-status]="order.status">
+
+          {{ order.status }}
+
+        </span>
+
+        <!-- View Details -->
+        <a
+          [routerLink]="['/orders', order.id]"
+          class="details-link">
+
+          View Details
+
+        </a>
+
+        <!-- Cancel Order -->
+        <button
+          *ngIf="canCancel(order)"
+          type="button"
+          class="cancel-button"
+          [disabled]="cancellingId() === order.id"
+          (click)="requestCancel(order)">
+
+          {{ cancellingId() === order.id
+              ? 'Cancelling...'
+              : (cancelConfirmation(order)
+                  ? 'Confirm cancellation'
+                  : 'Cancel Order') }}
+
+        </button>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- Empty Orders -->
+  <div
+    *ngIf="!loading() && orders().length === 0"
+    class="empty-state">
+
+    <h2>No orders yet</h2>
+
+    <p>
+      Your completed and current orders will appear here.
+    </p>
+
+    <a
+      routerLink="/medicines"
+      class="browse-link">
+
+      Browse Medicines
+
+    </a>
+
+  </div>
+
+</section>

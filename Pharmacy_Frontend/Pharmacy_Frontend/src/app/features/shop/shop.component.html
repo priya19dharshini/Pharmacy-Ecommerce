@@ -1,0 +1,206 @@
+
+<section class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-1">Shop by Category</h1>
+      <p class="text-secondary mb-0">
+        Choose a category to browse its available medicines.
+      </p>
+    </div>
+
+    <a routerLink="/cart" class="btn btn-outline-primary">
+      View Cart
+    </a>
+  </div>
+
+  @if (success()) {
+    <div class="alert alert-success">{{ success() }}</div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border" role="status"></div>
+      <p class="mt-2">Loading medicines...</p>
+    </div>
+  }
+  @else if (!groups().length) {
+    <div class="alert alert-info">
+      No active medicines are currently available.
+    </div>
+  }
+  @else {
+    @for (group of groups(); track group.category.id) {
+      <section class="category-section mb-5">
+
+        <div class="category-heading">
+          <h2 class="h4 mb-1">{{ group.category.name }}</h2>
+
+          @if (group.category.description) {
+            <p class="text-secondary mb-0">
+              {{ group.category.description }}
+            </p>
+          }
+        </div>
+
+        <div class="row g-3 mt-1">
+          @for (medicine of group.medicines; track medicine.id) {
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+
+              <article class="card h-100 shadow-sm medicine-card">
+
+                @if (medicine.imageUrl) {
+                  <img
+                    class="card-img-top medicine-image"
+                    [src]="medicine.imageUrl"
+                    [alt]="medicine.name"
+                  >
+                }
+                @else {
+                  <div class="medicine-placeholder">Medicine</div>
+                }
+
+                <div class="card-body d-flex flex-column">
+
+                  <h3 class="h6">{{ medicine.name }}</h3>
+
+                  <p class="text-secondary small mb-2">
+                    {{ medicine.manufacturer }}
+                  </p>
+
+                  <p class="small flex-grow-1">
+                    {{ medicine.description }}
+                  </p>
+
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <strong>
+                      ₹{{ medicine.price | number:'1.2-2' }}
+                    </strong>
+
+                    <span
+                      class="badge"
+                      [class.text-bg-success]="medicine.stockQuantity > 0"
+                      [class.text-bg-secondary]="medicine.stockQuantity <= 0"
+                    >
+                      {{ medicine.stockQuantity > 0 ? 'In stock' : 'Out of stock' }}
+                    </span>
+                  </div>
+
+                  @if (medicine.requiresPrescription) {
+                    <p class="small text-warning">
+                      Prescription required
+                    </p>
+                  }
+
+                  <button
+                    class="btn btn-primary w-100"
+                    [disabled]="medicine.stockQuantity < 1 || addingId() === medicine.id"
+                    (click)="addToCart(medicine)"
+                  >
+                    {{ addingId() === medicine.id
+                      ? 'Adding...'
+                      : medicine.requiresPrescription
+                        ? 'Upload Prescription'
+                        : 'Add to Cart' }}
+                  </button>
+
+                </div>
+              </article>
+
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  <!-- Prescription Upload Form -->
+  @if (selectedMedicine(); as medicine) {
+    <div class="card shadow-sm mt-4 border-primary">
+
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Upload Prescription</h2>
+
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          aria-label="Close"
+          (click)="closePrescriptionForm()"
+        ></button>
+      </div>
+
+      <div class="card-body">
+
+        <h3 class="h6">{{ medicine.name }}</h3>
+
+        <p class="text-secondary">
+          This medicine requires a valid prescription.
+          Upload your prescription for admin review.
+        </p>
+
+        <div class="mb-3">
+          <label class="form-label">Prescription File</label>
+
+          <input
+            type="file"
+            class="form-control"
+            accept=".jpg,.jpeg,.png,.pdf"
+            (change)="onPrescriptionFileSelected($event)"
+          >
+
+          @if (prescriptionFile(); as file) {
+            <small class="text-success d-block mt-2">
+              Selected: {{ file.name }}
+            </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Quantity</label>
+
+          <input
+            type="number"
+            class="form-control"
+            min="1"
+            [max]="medicine.stockQuantity"
+            [value]="prescriptionQuantity()"
+            (input)="onPrescriptionQuantityChange($event)"
+          >
+        </div>
+
+        <div class="alert alert-info">
+          Your medicine will be added to the cart only after admin approval.
+        </div>
+
+       <div class="d-flex gap-2 mt-3">
+
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="uploadingPrescription()"
+    (click)="submitPrescription()"
+  >
+    {{ uploadingPrescription() ? 'Uploading...' : 'Submit Prescription' }}
+  </button>
+
+  <button
+    type="button"
+    class="btn btn-outline-secondary"
+    [disabled]="uploadingPrescription()"
+    (click)="closePrescriptionForm()"
+  >
+    Close
+  </button>
+
+</div>
+        
+
+      </div>
+    </div>
+  }
+
+</section>

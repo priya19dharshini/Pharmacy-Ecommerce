@@ -1,0 +1,123 @@
+:host {
+  display: block;
+}
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+  background: #f4f8f6;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2rem;
+  border: 1px solid #e1ebe6;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1rem 2.5rem rgba(19, 65, 53, 0.08);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+  color: #087d68;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-cross {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 0.6rem;
+  color: #fff;
+  background: #087d68;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.form-heading {
+  margin-bottom: 1.5rem;
+}
+
+.form-heading h1 {
+  margin: 0 0 0.4rem;
+  color: #173c34;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.form-heading p,
+.form-footer {
+  margin-bottom: 0;
+  color: #6b7d77;
+}
+
+.form-label {
+  color: #28443c;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-control {
+  min-height: 2.8rem;
+  border-color: #dce7e2;
+  border-radius: 0.6rem;
+}
+
+.form-control:focus {
+  border-color: #149779;
+  box-shadow: 0 0 0 0.2rem rgba(20, 151, 121, 0.14);
+}
+
+.btn-pharmacy {
+  min-height: 2.9rem;
+  border: 0;
+  border-radius: 0.6rem;
+  color: #fff;
+  background: #087d68;
+  font-weight: 700;
+}
+
+.btn-pharmacy:hover,
+.btn-pharmacy:focus-visible {
+  color: #fff;
+  background: #066a59;
+}
+
+.field-error {
+  margin-top: 0.3rem;
+  color: #b42318;
+  font-size: 0.82rem;
+}
+
+.form-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.form-footer a {
+  color: #087d68;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.form-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 575.98px) {
+  .auth-page {
+    padding: 1rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+}

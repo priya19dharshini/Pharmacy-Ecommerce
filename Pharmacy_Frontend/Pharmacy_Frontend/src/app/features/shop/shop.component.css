@@ -1,0 +1,4 @@
+.category-heading { border-bottom: 2px solid #e9ecef; padding-bottom: .75rem; }
+.medicine-card { overflow: hidden; }
+.medicine-image, .medicine-placeholder { height: 170px; width: 100%; object-fit: contain; background: #f8f9fa; }
+.medicine-placeholder { display: grid; place-items: center; color: #6c757d; }

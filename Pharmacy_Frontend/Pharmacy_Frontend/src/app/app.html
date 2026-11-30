@@ -1,0 +1,354 @@
+
+@if (!isAuthPage) {
+  <header class="app-header">
+    <nav class="navbar navbar-expand bg-white border-bottom">
+      <div class="container">
+        <a
+          class="navbar-brand fw-semibold text-primary"
+          [routerLink]="isAdmin ? '/categories' : '/shop'"
+        >
+          Pharmacy
+        </a>
+
+        <div class="navbar-nav align-items-center gap-md-2">
+
+          @if (isAdmin) {
+            <a class="nav-link" routerLink="/categories" routerLinkActive="active">
+              Categories
+            </a>
+
+            <a class="nav-link" routerLink="/medicines" routerLinkActive="active">
+              Medicines
+            </a>
+          }
+
+          @if (isCustomer) {
+            <a class="nav-link" routerLink="/shop" routerLinkActive="active">
+              Shop
+            </a>
+
+            <a class="nav-link" routerLink="/orders" routerLinkActive="active">
+              My Orders
+            </a>
+
+            <a class="nav-link" routerLink="/cart" routerLinkActive="active">
+              Cart ({{ cartCount }})
+            </a>
+          }
+
+          @if (isAuthenticated) {
+
+            <!-- Notification Bell -->
+            <div class="dropdown position-relative">
+
+              <button
+                type="button"
+                class="btn btn-light position-relative"
+                aria-label="Notifications"
+                (click)="toggleNotifications()"
+              >
+                <i class="bi bi-bell fs-5"></i>
+
+                @if (notificationCount > 0) {
+                  <span
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  >
+                    {{ notificationCount }}
+                  </span>
+                }
+              </button>
+
+              <!-- Notification Dropdown -->
+              @if (showNotifications) {
+                <div
+                  class="dropdown-menu dropdown-menu-end show p-0 shadow"
+                  style="display: block; width: 320px; max-width: 90vw;"
+                >
+
+                  <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                    <strong>Notifications</strong>
+
+                    <button
+                      type="button"
+                      class="btn-close"
+                      aria-label="Close notifications"
+                      (click)="closeNotifications()"
+                    ></button>
+                  </div>
+
+                  @if (notifications.length === 0) {
+                    <div class="text-center text-secondary p-4">
+                      <i class="bi bi-bell-slash fs-3"></i>
+                      <p class="mb-0 mt-2">No notifications</p>
+                    </div>
+                  } @else {
+
+                    <div style="max-height: 350px; overflow-y: auto;">
+
+                      @for (notification of notifications; track notification.id) {
+
+                        <div
+                          class="p-3 border-bottom"
+                          [style.cursor]="isAdmin ? 'pointer' : 'default'"
+                          [class.bg-light]="isAdmin"
+                          (click)="openPrescription(notification)"
+                        >
+
+                          <div class="d-flex justify-content-between align-items-start gap-2">
+
+                            <strong>
+                              {{ notification.medicineName || 'Prescription' }}
+                            </strong>
+
+                            <span
+                              class="badge"
+                              [class.bg-warning]="notification.status.toLowerCase() === 'pending'"
+                              [class.bg-success]="notification.status.toLowerCase() === 'approved'"
+                              [class.bg-danger]="notification.status.toLowerCase() === 'rejected'"
+                            >
+                              {{ notification.status }}
+                            </span>
+
+                          </div>
+
+                          <p class="small text-secondary mb-1 mt-2">
+                            Quantity: {{ notification.quantity }}
+                          </p>
+
+                          @if (isAdmin) {
+                            <p class="small mb-0">
+                              Customer submitted a prescription for review.
+                            </p>
+
+                            <small class="text-primary">
+                              Click to review →
+                            </small>
+                          }
+
+                          @if (isCustomer && notification.status.toLowerCase() === 'approved') {
+                            <p class="small text-success mb-0">
+                              Your prescription has been approved. The medicine has been added to your cart.
+                            </p>
+                          }
+
+                          @if (isCustomer && notification.status.toLowerCase() === 'rejected') {
+                            <p class="small text-danger mb-0">
+                              Your prescription was rejected.
+                            </p>
+
+                            @if (notification.rejectionReason) {
+                              <p class="small text-secondary mb-0 mt-1">
+                                Reason: {{ notification.rejectionReason }}
+                              </p>
+                            }
+                          }
+
+                        </div>
+                      }
+
+                    </div>
+                  }
+
+                </div>
+              }
+
+            </div>
+
+            <span class="navbar-text small text-secondary me-md-2">
+              {{ isAdmin ? 'Admin' : 'Customer' }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="logout()"
+            >
+              Sign out
+            </button>
+
+          } @else {
+            <a class="nav-link" routerLink="/auth/login">Sign in</a>
+          }
+
+        </div>
+      </div>
+    </nav>
+  </header>
+}
+
+<!-- Prescription Review Popup -->
+@if (selectedPrescription; as prescription) {
+
+  <div
+    class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+    style="background: rgba(0,0,0,0.55); z-index: 2000; padding: 15px;"
+    (click)="closePrescription()"
+  >
+
+    <div
+      class="bg-white rounded-3 shadow p-4"
+      style="width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="mb-0">Prescription Review</h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          (click)="closePrescription()"
+        ></button>
+
+      </div>
+
+      <hr>
+
+      <p>
+        <strong>Prescription ID:</strong>
+        {{ prescription.id }}
+      </p>
+
+      <p>
+        <strong>Customer ID:</strong>
+        {{ prescription.userId }}
+      </p>
+
+      <p>
+        <strong>Medicine:</strong>
+        {{ prescription.medicineName || 'Not available' }}
+      </p>
+
+      <p>
+        <strong>Quantity:</strong>
+        {{ prescription.quantity }}
+      </p>
+
+      <p>
+        <strong>Uploaded:</strong>
+        {{ prescription.uploadedAt | date:'medium' }}
+      </p>
+
+      <p>
+        <strong>Status:</strong>
+
+        <span
+          class="badge"
+          [class.bg-warning]="prescription.status.toLowerCase() === 'pending'"
+          [class.bg-success]="prescription.status.toLowerCase() === 'approved'"
+          [class.bg-danger]="prescription.status.toLowerCase() === 'rejected'"
+        >
+          {{ prescription.status }}
+        </span>
+      </p>
+
+      <!-- Authenticated Prescription File -->
+      <div class="mb-3">
+
+        <strong>Uploaded Prescription:</strong>
+
+        <div class="mt-2">
+
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="viewPrescriptionFile(prescription.id)"
+          >
+            <i class="bi bi-file-earmark-medical"></i>
+            View Prescription File
+          </button>
+
+        </div>
+
+      </div>
+
+      @if (reviewMessage) {
+        <div class="alert alert-success">
+          {{ reviewMessage }}
+        </div>
+      }
+
+      @if (reviewError) {
+        <div class="alert alert-danger">
+          {{ reviewError }}
+        </div>
+      }
+
+      @if (prescription.status.toLowerCase() === 'pending') {
+
+        <div class="mb-3">
+
+          <label class="form-label">
+            Rejection Reason
+          </label>
+
+          <textarea
+            class="form-control"
+            rows="3"
+            [value]="rejectionReason"
+            (input)="rejectionReason = $any($event.target).value"
+            placeholder="Enter reason if rejecting..."
+          ></textarea>
+
+          <small class="text-secondary">
+            A rejection reason is required only when rejecting.
+          </small>
+
+        </div>
+
+        <div class="d-flex gap-2 justify-content-end">
+
+          <button
+            type="button"
+            class="btn btn-danger"
+            [disabled]="isReviewing"
+            (click)="rejectPrescription()"
+          >
+            {{ isReviewing ? 'Processing...' : 'Reject' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-success"
+            [disabled]="isReviewing"
+            (click)="approvePrescription()"
+          >
+            {{ isReviewing ? 'Processing...' : 'Approve' }}
+          </button>
+
+        </div>
+
+      }
+
+      @if (prescription.status.toLowerCase() !== 'pending') {
+
+        <div class="text-end">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closePrescription()"
+          >
+            Close
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+}
+
+<!-- Main Content -->
+<main
+  [class.container]="!isAuthPage"
+  [class.py-4]="!isAuthPage"
+  [class.py-md-5]="!isAuthPage"
+  [class.auth-shell]="isAuthPage"
+>
+  <router-outlet />
+</main>

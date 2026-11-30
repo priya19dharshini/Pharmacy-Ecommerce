@@ -1,0 +1,222 @@
+
+<div class="container-fluid px-0">
+
+  <!-- Page Heading -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Medicine Management</h1>
+      <p class="text-secondary mb-0">
+        Manage medicines in your pharmacy inventory.
+      </p>
+    </div>
+
+    @if (isAdmin()) {
+      <a class="btn btn-primary" routerLink="/medicines/add">
+        + Add Medicine
+      </a>
+    }
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      {{ errorMessage() }}
+      <button
+        type="button"
+        class="btn btn-outline-danger btn-sm ms-3"
+        (click)="loadMedicines()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Medicine Filters: Admin Only -->
+  @if (isAdmin()) {
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+
+          <div>
+            <h2 class="h6 fw-bold mb-1">Medicine Status</h2>
+            <p class="text-secondary small mb-0">
+              Filter medicines by their availability.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="selectedFilter() === 'all'"
+              [class.btn-outline-primary]="selectedFilter() !== 'all'"
+              (click)="setFilter('all')">
+              All Medicines ({{ medicines().length }})
+            </button>
+
+            <button
+              type="button"
+              class="btn"
+              [class.btn-success]="selectedFilter() === 'active'"
+              [class.btn-outline-success]="selectedFilter() !== 'active'"
+              (click)="setFilter('active')">
+              Active ({{ activeCount() }})
+            </button>
+
+            <button
+              type="button"
+              class="btn"
+              [class.btn-secondary]="selectedFilter() === 'inactive'"
+              [class.btn-outline-secondary]="selectedFilter() !== 'inactive'"
+              (click)="setFilter('inactive')">
+              Inactive ({{ inactiveCount() }})
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="text-secondary mt-3">Loading medicines...</p>
+    </div>
+  }
+
+  <!-- Medicine List -->
+  @else if (!errorMessage()) {
+
+    @if (visibleMedicines().length === 0) {
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+          <h2 class="h5">No medicines found</h2>
+          <p class="text-secondary mb-0">
+            No medicines are available for this selection.
+          </p>
+        </div>
+      </div>
+    }
+
+    @else {
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+              <tr>
+                <th>Image</th>
+                <th>Medicine</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Category</th>
+                <th>Manufacturer</th>
+                <th>Prescription</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (medicine of visibleMedicines(); track medicine.id) {
+                <tr>
+
+                  <td>
+                    @if (medicine.imageUrl) {
+                      <img
+                        class="medicine-thumbnail"
+                        [src]="medicine.imageUrl"
+                        [alt]="medicine.name">
+                    }
+                    @else {
+                      <div class="medicine-thumbnail-placeholder">
+                        No image
+                      </div>
+                    }
+                  </td>
+
+                  <td class="fw-semibold">
+                    {{ medicine.name }}
+                  </td>
+
+                  <td>
+                    ₹{{ medicine.price | number:'1.2-2' }}
+                  </td>
+
+                  <td>{{ medicine.stockQuantity }}</td>
+
+                  <td>{{ medicine.categoryName }}</td>
+
+                  <td>{{ medicine.manufacturer }}</td>
+
+                  <td>
+                    @if (medicine.requiresPrescription) {
+                      <span class="badge text-bg-warning">Required</span>
+                    }
+                    @else {
+                      <span class="badge text-bg-light">Not required</span>
+                    }
+                  </td>
+
+                  <td>
+                    @if (medicine.isActive) {
+                      <span class="badge text-bg-success">Active</span>
+                    }
+                    @else {
+                      <span class="badge text-bg-secondary">Inactive</span>
+                    }
+                  </td>
+
+                  <td class="text-end text-nowrap">
+
+                    <a
+                      class="btn btn-outline-secondary btn-sm me-1"
+                      [routerLink]="['/medicines/details', medicine.id]">
+                      View
+                    </a>
+
+                    @if (isAdmin()) {
+                      <a
+                        class="btn btn-outline-primary btn-sm me-1"
+                        [routerLink]="['/medicines/edit', medicine.id]">
+                        Edit
+                      </a>
+
+                      @if (medicine.isActive) {
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm"
+                          [disabled]="deletingId() !== null"
+                          (click)="deleteMedicine(medicine)">
+
+                          @if (deletingId() === medicine.id) {
+                            Deactivating...
+                          }
+                          @else {
+                            Deactivate
+                          }
+
+                        </button>
+                      }
+                    }
+
+                  </td>
+                </tr>
+              }
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+    }
+  }
+
+</div>
